@@ -1,11 +1,11 @@
-import { useRef } from 'react'
+import { useRef, useEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useRapier } from '@react-three/rapier'
 import { useKeyboardControls } from '@react-three/drei'
 import * as THREE from 'three'
 
 export function usePlayer() {
-  const { camera } = useThree()
+  const { camera, gl } = useThree()
   const { rapier, world } = useRapier()
   
   // Create refs for the rigid body (will be used in PlayerController component)
@@ -17,9 +17,10 @@ export function usePlayer() {
   const direction = useRef(new THREE.Vector3())
   const frontVector = useRef(new THREE.Vector3())
   const sideVector = useRef(new THREE.Vector3())
-  const speed = useRef(5)
+  const speed = useRef(7) // Increased speed for better FPS feel
   const isGrounded = useRef(false)
   const echoGazeActive = useRef(false)
+  const cameraOffset = useRef(new THREE.Vector3(0, 0.8, 0)) // Offset for FPS camera
 
   // Ray casting for ground detection
   useFrame((state, delta) => {
