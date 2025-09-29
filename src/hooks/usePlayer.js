@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useRapier, useRigidBody } from '@react-three/rapier'
+import { useRapier } from '@react-three/rapier'
 import { useKeyboardControls } from '@react-three/drei'
 import * as THREE from 'three'
 
@@ -8,17 +8,9 @@ export function usePlayer() {
   const { camera } = useThree()
   const { rapier, world } = useRapier()
   
-  const [playerBody, playerApi] = useRigidBody(() => ({
-    type: 'dynamic',
-    position: [0, 1.6, 0],
-    mass: 1,
-    lockRotations: true,
-    enabledRotations: [false, false, false],
-    colliders: 'capsule',
-    args: [0.5, 0.3],
-    friction: 0.5,
-  }))
-
+  // Create refs for the rigid body (will be used in PlayerController component)
+  const playerBodyRef = useRef()
+  
   const [, getKeys] = useKeyboardControls()
   
   const velocity = useRef([0, 0, 0])
@@ -31,7 +23,7 @@ export function usePlayer() {
 
   // Ray casting for ground detection
   useFrame((state, delta) => {
-    if (!playerBody.current || !world) return
+    if (!playerBodyRef.current || !world) return
 
     const { forward, backward, left, right, jump, echoGaze } = getKeys()
     
@@ -39,11 +31,11 @@ export function usePlayer() {
     echoGazeActive.current = echoGaze
 
     // Get current velocity
-    const currentVel = playerBody.current.linvel()
+    const currentVel = playerBodyRef.current.linvel()
     velocity.current = [currentVel.x, currentVel.y, currentVel.z]
 
     // Ground detection with raycast
-    const origin = playerBody.current.translation()
+    const origin = playerBodyRef.current.translation()
     const dir = { x: 0, y: -1, z: 0 }
     const ray = new rapier.Ray(origin, dir)
     const hit = world.castRay(ray, 2.0, true)
@@ -60,7 +52,7 @@ export function usePlayer() {
       .applyEuler(camera.rotation)
 
     // Apply movement
-    playerApi.setLinvel({
+    playerBodyRef.current.setLinvel({
       x: direction.current.x,
       y: velocity.current[1], // Preserve vertical velocity
       z: direction.current.z
@@ -68,7 +60,7 @@ export function usePlayer() {
 
     // Jumping
     if (jump && isGrounded.current) {
-      playerApi.setLinvel({
+      playerBodyRef.current.setLinvel({
         x: velocity.current[0],
         y: 8,
         z: velocity.current[2]
@@ -76,7 +68,7 @@ export function usePlayer() {
     }
 
     // Update camera position to follow player
-    const pos = playerBody.current.translation()
+    const pos = playerBodyRef.current.translation()
     camera.position.set(pos.x, pos.y + 0.5, pos.z)
   })
 
@@ -94,8 +86,7 @@ export function usePlayer() {
   }
 
   return {
-    playerBody,
-    playerApi,
+    playerBodyRef,
     isGrounded: () => isGrounded.current,
     echoGazeActive: () => echoGazeActive.current,
     interact,
