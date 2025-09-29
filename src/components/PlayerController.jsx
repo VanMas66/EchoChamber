@@ -16,21 +16,23 @@ const KEYBOARD_MAP = [
 function Player() {
   const player = usePlayer()
   
-  // The player body is invisible - camera follows it using RigidBody component
+  // FPS player body - invisible capsule that camera follows
   return (
     <RigidBody
       ref={player.playerBodyRef}
       type="dynamic"
-      position={[0, 1.6, 0]}
+      position={[0, 2, 0]} // Start slightly higher
       mass={1}
-      lockRotations
+      lockRotations={true}
       enabledRotations={[false, false, false]}
       colliders="capsule"
-      friction={0.5}
+      friction={0.7}
+      restitution={0.1}
       userData={{ isPlayer: true }}
+      canSleep={false} // Keep physics active
     >
       <mesh visible={false}>
-        <capsuleGeometry args={[0.3, 0.5]} />
+        <capsuleGeometry args={[0.4, 1.6]} />
         <meshBasicMaterial transparent opacity={0} />
       </mesh>
     </RigidBody>

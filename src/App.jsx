@@ -1,8 +1,9 @@
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
 import { PointerLockControls, Environment } from '@react-three/drei'
 import { Leva } from 'leva'
+import * as THREE from 'three'
 
 import PlayerController from './components/PlayerController'
 import World from './components/World'

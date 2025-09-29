@@ -180,6 +180,20 @@ function FragmentedRoom({ position }) {
 export default function World() {
   return (
     <>
+      {/* Debug cube to ensure something is visible */}
+      <mesh position={[0, 1, -3]} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshLambertMaterial color="#ff4444" />
+      </mesh>
+      
+      {/* Simple visible floor for debugging */}
+      <RigidBody type="fixed" position={[0, -0.5, 0]}>
+        <mesh receiveShadow>
+          <boxGeometry args={[20, 1, 20]} />
+          <meshLambertMaterial color="#333333" />
+        </mesh>
+      </RigidBody>
+      
       {/* Ground */}
       <DistortedFloor />
       
