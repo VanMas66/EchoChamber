@@ -28,7 +28,7 @@
           "args", "position", "rotation", "scale", "intensity", "color", "distance", "decay",
           "transparent", "opacity", "roughness", "metalness", "emissive", "emissiveIntensity",
           "wireframe", "side", "castShadow", "receiveShadow", "visible", "geometry",
-          "clearcoat", "clearcoatRoughness"
+          "clearcoat", "clearcoatRoughness", "object", "attach", "attachArray"
         ]
       }
     ],
